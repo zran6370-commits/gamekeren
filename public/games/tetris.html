@@ -1,0 +1,93 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Tetris</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a0f;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:'Courier New',monospace;color:#fff;user-select:none}
+h2{color:#00e5ff;letter-spacing:.1em;margin-bottom:8px}
+#wrap{display:flex;gap:20px;align-items:flex-start}
+canvas{border:2px solid #2a2a3f;border-radius:4px;background:#0d0d14}
+#side{width:120px;font-size:.85rem;color:#6b6b8a}
+#side .val{color:#00e5ff;font-size:1.1rem;font-weight:bold;display:block;margin-bottom:16px}
+#info{font-size:.75rem;color:#6b6b8a;margin-top:10px;text-align:center}
+#msg{color:#ff3cac;font-size:.85rem;height:20px;text-align:center;margin-top:6px}
+</style></head><body>
+<h2>🟦 TETRIS</h2>
+<div id="wrap">
+<canvas id="c" width="200" height="400"></canvas>
+<div id="side">
+  <div>Level<span class="val" id="lvl">1</span></div>
+  <div>Skor<span class="val" id="sc">0</span></div>
+  <div>Baris<span class="val" id="ln">0</span></div>
+</div>
+</div>
+<div id="info">← → Gerak | ↑ Putar | ↓ Turun | Space Drop</div>
+<div id="msg">Tekan tombol untuk mulai!</div>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+const W=10,H=20,BS=20;
+const COLORS=['','#ff3cac','#00e5ff','#7928ca','#ffd700','#00ff9f','#ff6b35','#ff0080'];
+const PIECES=[
+  [[1,1,1,1]],
+  [[2,0],[2,0],[2,2]],
+  [[0,3],[0,3],[3,3]],
+  [[4,4],[4,4]],
+  [[0,5,5],[5,5,0]],
+  [[6,6,0],[0,6,6]],
+  [[0,7,0],[7,7,7]]
+];
+let board,piece,px,py,score,lines,level,running,timer;
+function init(){
+  board=Array.from({length:H},()=>Array(W).fill(0));
+  score=0;lines=0;level=1;running=true;
+  nextPiece();loop();
+}
+function nextPiece(){
+  const p=PIECES[Math.floor(Math.random()*PIECES.length)];
+  piece=p;px=Math.floor((W-p[0].length)/2);py=0;
+  if(collide())gameOver();
+}
+function collide(dx=0,dy=0,np=piece){
+  for(let r=0;r<np.length;r++)for(let cc=0;cc<np[r].length;cc++){
+    if(!np[r][cc])continue;
+    const nx=px+cc+dx,ny=py+r+dy;
+    if(nx<0||nx>=W||ny>=H||ny<0)return true;
+    if(board[ny]&&board[ny][nx])return true;
+  }return false;
+}
+function place(){
+  piece.forEach((r,ri)=>r.forEach((v,ci)=>{if(v)board[py+ri][px+ci]=v;}));
+  let cleared=0;
+  for(let r=H-1;r>=0;r--){
+    if(board[r].every(v=>v)){board.splice(r,1);board.unshift(Array(W).fill(0));cleared++;r++;}
+  }
+  if(cleared){lines+=cleared;score+=cleared*100*level;level=Math.floor(lines/10)+1;
+    document.getElementById('sc').textContent=score;
+    document.getElementById('ln').textContent=lines;
+    document.getElementById('lvl').textContent=level;}
+  nextPiece();
+}
+function loop(){clearInterval(timer);timer=setInterval(()=>{if(!running)return;if(collide(0,1))place();else py++;draw();},Math.max(100,500-level*40));}
+function rotate(p){return p[0].map((_,i)=>p.map(r=>r[i]).reverse());}
+function draw(){
+  ctx.clearRect(0,0,c.width,c.height);
+  // grid
+  ctx.strokeStyle='#1a1a25';
+  for(let r=0;r<H;r++)for(let cc=0;cc<W;cc++){ctx.strokeRect(cc*BS,r*BS,BS,BS);}
+  // board
+  board.forEach((r,ri)=>r.forEach((v,ci)=>{if(v){ctx.fillStyle=COLORS[v];ctx.fillRect(ci*BS+1,ri*BS+1,BS-2,BS-2);}}));
+  // piece
+  piece.forEach((r,ri)=>r.forEach((v,ci)=>{if(v){ctx.fillStyle=COLORS[v];ctx.fillRect((px+ci)*BS+1,(py+ri)*BS+1,BS-2,BS-2);}}));
+}
+function gameOver(){clearInterval(timer);running=false;document.getElementById('msg').textContent='Game Over! Tekan R untuk main lagi.';}
+document.addEventListener('keydown',e=>{
+  if(!running&&e.key==='r'){init();document.getElementById('msg').textContent='';return;}
+  if(!running)return;
+  if(e.key==='ArrowLeft'&&!collide(-1,0)){px--;e.preventDefault();}
+  else if(e.key==='ArrowRight'&&!collide(1,0)){px++;e.preventDefault();}
+  else if(e.key==='ArrowDown'&&!collide(0,1)){py++;e.preventDefault();}
+  else if(e.key==='ArrowUp'){const r=rotate(piece);if(!collide(0,0,r))piece=r;e.preventDefault();}
+  else if(e.key===' '){while(!collide(0,1))py++;place();e.preventDefault();}
+  else if(e.key==='r'){init();document.getElementById('msg').textContent='';}
+  draw();
+});
+init();document.getElementById('msg').textContent='Tekan tombol untuk mulai!';
+</script></body></html>

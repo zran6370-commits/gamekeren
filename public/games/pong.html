@@ -1,0 +1,74 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pong</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a0f;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:'Courier New',monospace;color:#fff}
+h2{color:#00e5ff;letter-spacing:.1em;margin-bottom:8px}
+canvas{border:2px solid #2a2a3f;border-radius:8px;background:#0d0d14}
+#info{margin-top:10px;font-size:.78rem;color:#6b6b8a;text-align:center}
+</style></head><body>
+<h2>🏓 PONG</h2>
+<canvas id="c" width="500" height="350"></canvas>
+<div id="info">P1: W/S | P2: ↑/↓ | Tekan Spasi untuk mulai</div>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+const W=500,H=350,PW=10,PH=70,BS=8,SPEED=5;
+let p1,p2,ball,s1,s2,running,keys={};
+function init(){
+  p1={x:15,y:H/2-PH/2};p2={x:W-15-PW,y:H/2-PH/2};
+  ball={x:W/2,y:H/2,vx:SPEED*(Math.random()>.5?1:-1),vy:SPEED*(Math.random()>.5?1:-1)};
+  s1=0;s2=0;running=false;
+}
+function update(){
+  if(!running)return;
+  // paddles
+  if(keys['w']&&p1.y>0)p1.y-=5;
+  if(keys['s']&&p1.y<H-PH)p1.y+=5;
+  if(keys['ArrowUp']&&p2.y>0)p2.y-=5;
+  if(keys['ArrowDown']&&p2.y<H-PH)p2.y+=5;
+  // ball
+  ball.x+=ball.vx;ball.y+=ball.vy;
+  if(ball.y<=BS||ball.y>=H-BS)ball.vy*=-1;
+  // collide p1
+  if(ball.x-BS<=p1.x+PW&&ball.y>=p1.y&&ball.y<=p1.y+PH){ball.vx=Math.abs(ball.vx);ball.vy+=(ball.y-(p1.y+PH/2))*0.1;}
+  // collide p2
+  if(ball.x+BS>=p2.x&&ball.y>=p2.y&&ball.y<=p2.y+PH){ball.vx=-Math.abs(ball.vx);ball.vy+=(ball.y-(p2.y+PH/2))*0.1;}
+  // score
+  if(ball.x<0){s2++;reset();}
+  if(ball.x>W){s1++;reset();}
+}
+function reset(){
+  ball={x:W/2,y:H/2,vx:SPEED*(Math.random()>.5?1:-1),vy:SPEED*(Math.random()>.5?1:-1)};
+  if(s1>=7||s2>=7){running=false;}
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  // center line
+  ctx.setLineDash([10,10]);ctx.strokeStyle='#2a2a3f';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();ctx.setLineDash([]);
+  // paddles
+  ctx.fillStyle='#00e5ff';ctx.fillRect(p1.x,p1.y,PW,PH);
+  ctx.fillStyle='#ff3cac';ctx.fillRect(p2.x,p2.y,PW,PH);
+  // ball
+  ctx.fillStyle='#ffd700';ctx.beginPath();ctx.arc(ball.x,ball.y,BS,0,Math.PI*2);ctx.fill();
+  // scores
+  ctx.fillStyle='#ffffff40';ctx.font='bold 60px Courier New';ctx.textAlign='center';
+  ctx.fillText(s1,W/4,70);ctx.fillText(s2,3*W/4,70);
+  if(!running){
+    ctx.fillStyle='rgba(0,0,0,0.6)';ctx.fillRect(0,0,W,H);
+    if(s1>=7||s2>=7){
+      ctx.fillStyle='#ffd700';ctx.font='bold 28px Courier New';
+      ctx.fillText((s1>=7?'P1':'P2')+' MENANG!',W/2,H/2-20);
+    }
+    ctx.fillStyle='#00e5ff';ctx.font='16px Courier New';
+    ctx.fillText('Tekan SPASI untuk '+(s1>=7||s2>=7?'main lagi':'mulai'),W/2,H/2+20);
+  }
+  ctx.textAlign='left';
+}
+function loop(){update();draw();requestAnimationFrame(loop);}
+document.addEventListener('keydown',e=>{
+  keys[e.key]=true;
+  if(e.key===' '){if(!running){if(s1>=7||s2>=7){s1=0;s2=0;}running=true;}e.preventDefault();}
+});
+document.addEventListener('keyup',e=>keys[e.key]=false);
+init();loop();
+</script></body></html>

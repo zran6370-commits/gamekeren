@@ -1,0 +1,58 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Memory Match</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a0f;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:'Courier New',monospace;color:#fff;padding:20px}
+h2{color:#00e5ff;letter-spacing:.1em;margin-bottom:8px}
+#top{display:flex;gap:30px;margin-bottom:16px;font-size:.9rem;color:#6b6b8a}
+#top span{color:#00e5ff;font-weight:bold}
+#grid{display:grid;grid-template-columns:repeat(4,80px);gap:10px}
+.card{width:80px;height:80px;cursor:pointer;perspective:600px}
+.inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .4s;border-radius:10px}
+.card.flip .inner{transform:rotateY(180deg)}
+.front,.back{position:absolute;inset:0;backface-visibility:hidden;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:2rem}
+.front{background:#16161f;border:2px solid #2a2a3f}
+.back{background:linear-gradient(135deg,#7928ca,#00e5ff);transform:rotateY(180deg)}
+.card.matched .inner{transform:rotateY(180deg)}
+.card.matched .back{background:linear-gradient(135deg,#00ff9f,#00e5ff);border:2px solid #00ff9f}
+#msg{margin-top:16px;color:#ff3cac;font-size:.9rem;height:24px}
+button{margin-top:12px;background:linear-gradient(135deg,#7928ca,#ff3cac);border:none;color:#fff;padding:10px 28px;border-radius:8px;cursor:pointer;font-size:.9rem;font-family:'Courier New',monospace}
+</style></head><body>
+<h2>🃏 MEMORY MATCH</h2>
+<div id="top">Langkah: <span id="mv">0</span> &nbsp; Pasangan: <span id="pr">0</span>/8</div>
+<div id="grid"></div>
+<div id="msg"></div>
+<button onclick="startGame()">Main Lagi</button>
+<script>
+const emojis=['🦊','🐻','🐼','🦁','🐸','🐧','🦋','🌺'];
+let cards,flipped,matched,moves,lock;
+function startGame(){
+  const all=[...emojis,...emojis].sort(()=>Math.random()-.5);
+  cards=[];flipped=[];matched=0;moves=0;lock=false;
+  document.getElementById('mv').textContent=0;
+  document.getElementById('pr').textContent=0;
+  document.getElementById('msg').textContent='';
+  const grid=document.getElementById('grid');grid.innerHTML='';
+  all.forEach((em,i)=>{
+    const c=document.createElement('div');c.className='card';c.dataset.em=em;c.dataset.i=i;
+    c.innerHTML=`<div class="inner"><div class="front"></div><div class="back">${em}</div></div>`;
+    c.addEventListener('click',()=>flip(c));
+    grid.appendChild(c);cards.push(c);
+  });
+}
+function flip(c){
+  if(lock||c.classList.contains('flip')||c.classList.contains('matched'))return;
+  c.classList.add('flip');flipped.push(c);
+  if(flipped.length===2){
+    lock=true;moves++;document.getElementById('mv').textContent=moves;
+    setTimeout(()=>{
+      if(flipped[0].dataset.em===flipped[1].dataset.em){
+        flipped.forEach(x=>x.classList.add('matched'));matched++;
+        document.getElementById('pr').textContent=matched;
+        if(matched===8)document.getElementById('msg').textContent=`🎉 Selesai dalam ${moves} langkah!`;
+      }else flipped.forEach(x=>x.classList.remove('flip'));
+      flipped=[];lock=false;
+    },700);
+  }
+}
+startGame();
+</script></body></html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= game.title %> - GameKeren</title>
+<link rel="stylesheet" href="/css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<%- include('partials/header') %>
+
+<div class="game-page">
+  <div class="game-meta">
+    <a href="/" class="back-btn">← Kembali</a>
+    <div class="game-title-bar">
+      <span class="big-icon"><%= game.icon %></span>
+      <div>
+        <span class="game-cat"><%= game.category %></span>
+        <h1><%= game.title %></h1>
+        <p><%= game.desc %></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="game-frame-wrapper">
+    <iframe src="/games/<%= game.id %>.html" class="game-frame" title="<%= game.title %>"></iframe>
+  </div>
+
+  <div class="other-games">
+    <h3>Game Lainnya</h3>
+    <div class="mini-grid">
+      <% games.filter(g => g.id !== game.id).slice(0,5).forEach(g => { %>
+      <a href="/game/<%= g.id %>" class="mini-card">
+        <span><%= g.icon %></span>
+        <span><%= g.title %></span>
+      </a>
+      <% }) %>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
+<script src="/js/main.js"></script>
+</body>
+</html>

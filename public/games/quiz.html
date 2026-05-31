@@ -1,0 +1,89 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Quiz Indonesia</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a0f;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:'Courier New',monospace;color:#fff;padding:20px}
+h2{color:#00e5ff;letter-spacing:.1em;margin-bottom:20px}
+#card{background:#16161f;border:2px solid #2a2a3f;border-radius:16px;max-width:500px;width:100%;padding:28px}
+#prog{font-size:.8rem;color:#6b6b8a;margin-bottom:12px}
+#q{font-size:1.05rem;line-height:1.5;margin-bottom:20px;color:#e8e8f0;min-height:60px}
+#opts{display:flex;flex-direction:column;gap:10px}
+.opt{background:#0d0d14;border:2px solid #2a2a3f;border-radius:10px;padding:12px 16px;cursor:pointer;text-align:left;color:#ccc;font-family:'Courier New',monospace;font-size:.9rem;transition:all .2s}
+.opt:hover:not([disabled]){border-color:#7928ca;color:#fff}
+.opt.correct{border-color:#00ff9f;background:#0a2a1a;color:#00ff9f}
+.opt.wrong{border-color:#ff3cac;background:#2a0a1a;color:#ff3cac}
+#fb{min-height:28px;font-size:.9rem;margin-top:14px;color:#ffd700}
+#nxt{margin-top:16px;background:linear-gradient(135deg,#7928ca,#ff3cac);border:none;color:#fff;padding:12px 32px;border-radius:8px;cursor:pointer;font-family:'Courier New',monospace;font-size:.9rem;display:none}
+#result{text-align:center;display:none}
+#result h3{font-size:1.8rem;margin-bottom:10px}
+#result p{color:#6b6b8a;margin-bottom:20px}
+button.restart{background:linear-gradient(135deg,#7928ca,#ff3cac);border:none;color:#fff;padding:12px 32px;border-radius:8px;cursor:pointer;font-family:'Courier New',monospace}
+</style></head><body>
+<h2>🧠 QUIZ INDONESIA</h2>
+<div id="card">
+  <div id="quiz">
+    <div id="prog"></div>
+    <div id="q"></div>
+    <div id="opts"></div>
+    <div id="fb"></div>
+    <button id="nxt" onclick="next()">Soal Berikutnya →</button>
+  </div>
+  <div id="result">
+    <h3 id="emoji"></h3>
+    <h3 id="final"></h3>
+    <p id="rp"></p>
+    <button class="restart" onclick="start()">Main Lagi</button>
+  </div>
+</div>
+<script>
+const QS=[
+  {q:'Apa ibu kota Indonesia?',opts:['Jakarta','Surabaya','Bandung','Bali'],ans:0},
+  {q:'Siapakah presiden pertama Indonesia?',opts:['Soeharto','Soekarno','Habibie','Megawati'],ans:1},
+  {q:'Indonesia merdeka pada tanggal berapa?',opts:['17 Agustus 1945','17 Agustus 1949','20 Mei 1908','28 Oktober 1928'],ans:0},
+  {q:'Apa bahasa resmi Indonesia?',opts:['Jawa','Sunda','Indonesia','Melayu'],ans:2},
+  {q:'Pulau terbesar di Indonesia adalah?',opts:['Jawa','Sumatra','Kalimantan','Papua'],ans:2},
+  {q:'Bunga nasional Indonesia adalah?',opts:['Melati','Anggrek bulan','Rafflesia arnoldii','Semua benar'],ans:3},
+  {q:'Siapa pencipta lagu "Indonesia Raya"?',opts:['W.R. Supratman','C. Simanjuntak','Ismail Marzuki','Gesang'],ans:0},
+  {q:'Garuda Pancasila memiliki berapa bulu pada sayapnya (total kiri dan kanan)?',opts:['34','36','45','17'],ans:2},
+  {q:'Candi Borobudur terletak di provinsi mana?',opts:['Jawa Timur','DI Yogyakarta','Jawa Tengah','Bali'],ans:2},
+  {q:'Apa mata uang resmi Indonesia?',opts:['Ringgit','Peso','Rupiah','Dollar'],ans:2},
+  {q:'Tari Kecak berasal dari daerah?',opts:['Jawa','Bali','Lombok','Sumatera'],ans:1},
+  {q:'Indonesia terdiri dari berapa pulau (perkiraan)?',opts:['5.000','10.000','17.000','25.000'],ans:2},
+];
+let idx,score,qs;
+function shuffle(a){return a.sort(()=>Math.random()-.5);}
+function start(){
+  qs=shuffle([...QS]).slice(0,8);idx=0;score=0;
+  document.getElementById('result').style.display='none';
+  document.getElementById('quiz').style.display='block';
+  showQ();
+}
+function showQ(){
+  const q=qs[idx];
+  document.getElementById('prog').textContent=`Soal ${idx+1} / ${qs.length}`;
+  document.getElementById('q').textContent=q.q;
+  document.getElementById('fb').textContent='';
+  document.getElementById('nxt').style.display='none';
+  const od=document.getElementById('opts');od.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');b.className='opt';b.textContent=String.fromCharCode(65+i)+'. '+o;
+    b.addEventListener('click',()=>answer(i,b,q.ans));od.appendChild(b);
+  });
+}
+function answer(i,btn,ans){
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  if(i===ans){btn.classList.add('correct');score++;document.getElementById('fb').textContent='✅ Benar!';}
+  else{btn.classList.add('wrong');document.querySelectorAll('.opt')[ans].classList.add('correct');document.getElementById('fb').textContent='❌ Salah!';}
+  document.getElementById('nxt').style.display=idx<qs.length-1?'block':'none';
+  if(idx===qs.length-1)setTimeout(showResult,1200);
+}
+function next(){idx++;showQ();}
+function showResult(){
+  document.getElementById('quiz').style.display='none';
+  document.getElementById('result').style.display='block';
+  const pct=Math.round(score/qs.length*100);
+  document.getElementById('emoji').textContent=pct>=80?'🏆':pct>=60?'😊':'😅';
+  document.getElementById('final').textContent=`${score} / ${qs.length} Benar`;
+  document.getElementById('rp').textContent=`Nilai: ${pct}% — ${pct>=80?'Luar biasa!':pct>=60?'Bagus!':'Coba lagi ya!'}`;
+}
+start();
+</script></body></html>

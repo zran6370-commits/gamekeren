@@ -1,0 +1,60 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Whack-a-Mole</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a0f;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:'Courier New',monospace;color:#fff;padding:20px}
+h2{color:#00e5ff;letter-spacing:.1em;margin-bottom:8px}
+#hud{display:flex;gap:30px;margin-bottom:16px;font-size:.9rem;color:#6b6b8a}
+#hud span{color:#00e5ff;font-weight:bold;font-size:1.1rem}
+#grid{display:grid;grid-template-columns:repeat(3,110px);gap:16px}
+.hole{width:110px;height:100px;background:#16161f;border:2px solid #2a2a3f;border-radius:50% 50% 40% 40%;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;overflow:hidden;position:relative;transition:border-color .1s}
+.hole:hover{border-color:#7928ca}
+.mole{font-size:3rem;position:absolute;bottom:0;transition:bottom .15s;line-height:1}
+.hole.up .mole{bottom:5px}
+.hole:not(.up) .mole{bottom:-70px}
+.hole.whacked{border-color:#ff3cac;background:#1f1020}
+#msg{margin-top:16px;color:#ff3cac;font-size:.9rem;height:24px}
+button{margin-top:10px;background:linear-gradient(135deg,#7928ca,#ff3cac);border:none;color:#fff;padding:10px 28px;border-radius:8px;cursor:pointer;font-size:.9rem;font-family:'Courier New',monospace}
+</style></head><body>
+<h2>🔨 WHACK-A-MOLE</h2>
+<div id="hud">Skor: <span id="sc">0</span> &nbsp; Waktu: <span id="tm">30</span>s</div>
+<div id="grid"></div>
+<div id="msg">Klik "Mulai" untuk bermain!</div>
+<button id="btn" onclick="startGame()">Mulai</button>
+<script>
+let score=0,timeLeft=30,running=false,holes=[],timers=[];
+const grid=document.getElementById('grid');
+for(let i=0;i<9;i++){
+  const h=document.createElement('div');h.className='hole';
+  h.innerHTML='<div class="mole">🐭</div>';
+  h.addEventListener('click',()=>whack(h));
+  grid.appendChild(h);holes.push(h);
+}
+function startGame(){
+  clearAll();score=0;timeLeft=30;running=true;
+  document.getElementById('sc').textContent=0;
+  document.getElementById('tm').textContent=30;
+  document.getElementById('msg').textContent='';
+  document.getElementById('btn').disabled=true;
+  const countdown=setInterval(()=>{
+    timeLeft--;document.getElementById('tm').textContent=timeLeft;
+    if(timeLeft<=0){clearInterval(countdown);endGame();}
+  },1000);
+  timers.push(countdown);
+  spawnLoop();
+}
+function spawnLoop(){
+  if(!running)return;
+  const h=holes[Math.floor(Math.random()*9)];
+  if(!h.classList.contains('up')){h.classList.add('up');}
+  const t=setTimeout(()=>{h.classList.remove('up');if(running)spawnLoop();},900+Math.random()*600);
+  timers.push(t);
+}
+function whack(h){
+  if(!running||!h.classList.contains('up'))return;
+  h.classList.remove('up');h.classList.add('whacked');
+  score++;document.getElementById('sc').textContent=score;
+  setTimeout(()=>h.classList.remove('whacked'),300);
+}
+function clearAll(){timers.forEach(clearTimeout);timers=[];holes.forEach(h=>{h.classList.remove('up','whacked');});}
+function endGame(){running=false;clearAll();document.getElementById('msg').textContent=`🎉 Selesai! Skor kamu: ${score}`;document.getElementById('btn').disabled=false;document.getElementById('btn').textContent='Main Lagi';}
+</script></body></html>

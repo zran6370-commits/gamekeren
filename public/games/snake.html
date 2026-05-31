@@ -1,0 +1,69 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Snake</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a0f;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:'Courier New',monospace;color:#fff}
+h2{font-size:1.4rem;margin-bottom:12px;color:#00e5ff;letter-spacing:.1em}
+#info{margin-bottom:10px;font-size:.9rem;color:#6b6b8a}
+canvas{border:2px solid #2a2a3f;border-radius:8px;background:#0d0d14}
+#score{margin-top:12px;font-size:1.1rem;color:#00e5ff}
+#msg{margin-top:10px;font-size:.85rem;color:#ff3cac;height:20px}
+</style></head><body>
+<h2>🐍 SNAKE</h2>
+<div id="info">Gunakan Arrow Keys untuk bergerak</div>
+<canvas id="c" width="400" height="400"></canvas>
+<div id="score">Skor: 0</div>
+<div id="msg">Tekan tombol panah untuk mulai!</div>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+const S=20,W=20,H=20;
+let snake,dir,food,score,running,gameLoop;
+function init(){
+  snake=[{x:10,y:10}];dir={x:0,y:0};score=0;running=false;
+  placeFood();draw();
+}
+function placeFood(){
+  do{food={x:Math.floor(Math.random()*W),y:Math.floor(Math.random()*H)}}
+  while(snake.some(s=>s.x===food.x&&s.y===food.y));
+}
+function start(){
+  if(running)return;
+  running=true;
+  document.getElementById('msg').textContent='';
+  clearInterval(gameLoop);
+  gameLoop=setInterval(tick,120);
+}
+function tick(){
+  if(dir.x===0&&dir.y===0)return;
+  const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+  if(head.x<0||head.x>=W||head.y<0||head.y>=H||snake.some(s=>s.x===head.x&&s.y===head.y)){
+    clearInterval(gameLoop);running=false;
+    document.getElementById('msg').textContent='Game Over! Tekan panah untuk main lagi.';
+    init();return;
+  }
+  snake.unshift(head);
+  if(head.x===food.x&&head.y===food.y){score++;document.getElementById('score').textContent='Skor: '+score;placeFood();}
+  else snake.pop();
+  draw();
+}
+function draw(){
+  ctx.clearRect(0,0,c.width,c.height);
+  // food
+  ctx.fillStyle='#ff3cac';
+  ctx.beginPath();ctx.arc(food.x*S+S/2,food.y*S+S/2,S/2-2,0,Math.PI*2);ctx.fill();
+  // snake
+  snake.forEach((s,i)=>{
+    ctx.fillStyle=i===0?'#00e5ff':'#7928ca';
+    ctx.fillRect(s.x*S+1,s.y*S+1,S-2,S-2);
+  });
+}
+document.addEventListener('keydown',e=>{
+  const map={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0}};
+  if(map[e.key]){
+    e.preventDefault();
+    const nd=map[e.key];
+    if(snake.length===1||(nd.x+dir.x!==0||nd.y+dir.y!==0)){dir=nd;}
+    start();
+  }
+});
+init();
+</script></body></html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Flappy Bird</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a0f;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:'Courier New',monospace;color:#fff}
+h2{color:#00e5ff;letter-spacing:.1em;margin-bottom:10px}
+canvas{border:2px solid #2a2a3f;border-radius:8px;cursor:pointer}
+#info{margin-top:10px;font-size:.85rem;color:#6b6b8a}
+</style></head><body>
+<h2>🐦 FLAPPY BIRD</h2>
+<canvas id="c" width="400" height="500"></canvas>
+<div id="info">Klik / Tekan Spasi untuk terbang</div>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+const W=400,H=500,GAP=140,SPEED=2.5;
+let bird,pipes,score,hi,state,frame;
+function init(){
+  bird={x:80,y:200,vy:0,r:16};
+  pipes=[];score=0;hi=parseInt(localStorage.getItem('flappy_hi')||0);
+  state='idle';frame=0;
+}
+function addPipe(){
+  const top=60+Math.random()*(H-GAP-120);
+  pipes.push({x:W,top,bot:top+GAP});
+}
+function flap(){
+  if(state==='idle'||state==='dead'){
+    bird={x:80,y:200,vy:0,r:16};pipes=[];score=0;state='play';frame=0;
+  }
+  bird.vy=-7;
+}
+function tick(){
+  if(state!=='play')return;
+  frame++;bird.vy+=0.35;bird.y+=bird.vy;
+  if(frame%90===0)addPipe();
+  pipes.forEach(p=>p.x-=SPEED);
+  pipes=pipes.filter(p=>p.x>-80);
+  // score
+  pipes.forEach(p=>{if(p.x+40<bird.x&&!p.scored){p.scored=true;score++;}});
+  // collide
+  if(bird.y-bird.r<0||bird.y+bird.r>H)die();
+  pipes.forEach(p=>{
+    if(bird.x+bird.r>p.x&&bird.x-bird.r<p.x+60&&(bird.y-bird.r<p.top||bird.y+bird.r>p.bot))die();
+  });
+}
+function die(){
+  state='dead';
+  if(score>hi){hi=score;localStorage.setItem('flappy_hi',hi);}
+}
+function draw(){
+  // sky gradient
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#0d0d25');g.addColorStop(1,'#1a1a35');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // pipes
+  pipes.forEach(p=>{
+    ctx.fillStyle='#7928ca';
+    ctx.fillRect(p.x,0,60,p.top);
+    ctx.fillRect(p.x,p.bot,60,H-p.bot);
+    ctx.fillStyle='#9b4de0';
+    ctx.fillRect(p.x-4,p.top-20,68,20);
+    ctx.fillRect(p.x-4,p.bot,68,20);
+  });
+  // bird
+  ctx.save();ctx.translate(bird.x,bird.y);
+  ctx.rotate(Math.min(Math.max(bird.vy*0.06,-0.5),0.8));
+  ctx.fillStyle='#ffd700';
+  ctx.beginPath();ctx.arc(0,0,bird.r,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ff6b00';
+  ctx.beginPath();ctx.ellipse(10,-2,8,5,0.3,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#000';
+  ctx.beginPath();ctx.arc(8,-6,3,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';
+  ctx.beginPath();ctx.arc(9,-7,1.5,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+  // score
+  ctx.fillStyle='#fff';ctx.font='bold 28px Courier New';ctx.textAlign='center';
+  ctx.fillText(score,W/2,50);
+  if(state==='idle'){
+    ctx.fillStyle='rgba(0,0,0,0.5)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#00e5ff';ctx.font='bold 28px Courier New';
+    ctx.fillText('FLAPPY BIRD',W/2,200);
+    ctx.fillStyle='#fff';ctx.font='16px Courier New';
+    ctx.fillText('Klik / Spasi untuk mulai',W/2,240);
+  }
+  if(state==='dead'){
+    ctx.fillStyle='rgba(0,0,0,0.6)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#ff3cac';ctx.font='bold 28px Courier New';
+    ctx.fillText('GAME OVER',W/2,190);
+    ctx.fillStyle='#fff';ctx.font='18px Courier New';
+    ctx.fillText('Skor: '+score,W/2,230);
+    ctx.fillStyle='#ffd700';
+    ctx.fillText('Tertinggi: '+hi,W/2,258);
+    ctx.fillStyle='#00e5ff';ctx.font='14px Courier New';
+    ctx.fillText('Klik / Spasi untuk main lagi',W/2,295);
+  }
+  ctx.textAlign='left';
+}
+function loop(){tick();draw();requestAnimationFrame(loop);}
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();flap();}});
+c.addEventListener('click',flap);
+init();loop();
+</script></body></html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameKeren - Main Game Seru!</title>
+<link rel="stylesheet" href="/css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<%- include('partials/header') %>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="badge">🎮 Platform Gaming #1 Indonesia</div>
+    <h1>Main Game<br><span class="glow">Keren</span> Bareng!</h1>
+    <p>10+ game seru bisa dimainkan langsung di browser. Gratis, tanpa download, tanpa daftar!</p>
+    <a href="#games" class="btn-primary">Mulai Main <span>→</span></a>
+  </div>
+  <div class="hero-floats">
+    <span class="float f1">🐍</span>
+    <span class="float f2">🟦</span>
+    <span class="float f3">🐦</span>
+    <span class="float f4">🃏</span>
+    <span class="float f5">🔢</span>
+  </div>
+</section>
+
+<section class="stats-bar">
+  <div class="stat"><span class="num">10</span><span class="lbl">Game</span></div>
+  <div class="stat"><span class="num">91K+</span><span class="lbl">Total Main</span></div>
+  <div class="stat"><span class="num">100%</span><span class="lbl">Gratis</span></div>
+  <div class="stat"><span class="num">0</span><span class="lbl">Install</span></div>
+</section>
+
+<section id="games" class="games-section">
+  <div class="container">
+    <div class="section-header">
+      <h2>Pilih Game</h2>
+      <p>Klik game favorit kamu dan langsung main!</p>
+    </div>
+    <div class="games-grid">
+      <% games.forEach(game => { %>
+      <a href="/game/<%= game.id %>" class="game-card">
+        <div class="game-icon"><%= game.icon %></div>
+        <div class="game-info">
+          <span class="game-cat"><%= game.category %></span>
+          <h3><%= game.title %></h3>
+          <p><%= game.desc %></p>
+          <div class="game-plays">▶ <%= game.plays.toLocaleString('id') %> kali dimainkan</div>
+        </div>
+        <div class="play-btn">MAIN</div>
+      </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="container">
+    <h2>Punya Game Sendiri? 🚀</h2>
+    <p>Submit game buatanmu dan biarkan ribuan pemain mencobanya!</p>
+    <a href="#" class="btn-secondary">Submit Game →</a>
+  </div>
+</section>
+
+<%- include('partials/footer') %>
+<script src="/js/main.js"></script>
+</body>
+</html>

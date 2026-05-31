@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leaderboard - GameKeren</title>
+<link rel="stylesheet" href="/css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<%- include('partials/header') %>
+<div class="container" style="padding-top:120px; padding-bottom:60px;">
+  <div class="section-header">
+    <h2>🏆 Leaderboard</h2>
+    <p>Game paling banyak dimainkan di GameKeren</p>
+  </div>
+  <div class="leaderboard-table">
+    <% const sorted = [...games].sort((a,b) => b.plays - a.plays); %>
+    <% sorted.forEach((g, i) => { %>
+    <div class="lb-row <%= i < 3 ? 'top'+i : '' %>">
+      <span class="lb-rank"><%= i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#'+(i+1) %></span>
+      <span class="lb-icon"><%= g.icon %></span>
+      <span class="lb-name"><%= g.title %></span>
+      <span class="lb-cat"><%= g.category %></span>
+      <span class="lb-plays"><%= g.plays.toLocaleString('id') %> main</span>
+      <a href="/game/<%= g.id %>" class="lb-play">MAIN →</a>
+    </div>
+    <% }) %>
+  </div>
+</div>
+<%- include('partials/footer') %>
+</body>
+</html>

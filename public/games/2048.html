@@ -1,0 +1,76 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>2048</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a0f;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:'Courier New',monospace;color:#fff}
+h2{color:#00e5ff;letter-spacing:.1em;margin-bottom:8px}
+#hud{display:flex;gap:20px;margin-bottom:14px;font-size:.9rem;color:#6b6b8a}
+#hud span{color:#ffd700;font-weight:bold;font-size:1.1rem}
+#board{display:grid;grid-template-columns:repeat(4,90px);gap:8px;background:#16161f;padding:10px;border-radius:12px;border:2px solid #2a2a3f}
+.cell{width:90px;height:90px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-weight:bold;font-size:1.4rem;transition:all .1s;background:#0d0d14}
+#msg{margin-top:14px;color:#ff3cac;font-size:.9rem;height:24px}
+button{margin-top:10px;background:linear-gradient(135deg,#7928ca,#ff3cac);border:none;color:#fff;padding:10px 28px;border-radius:8px;cursor:pointer;font-family:'Courier New',monospace}
+</style></head><body>
+<h2>🔢 2048</h2>
+<div id="hud">Skor: <span id="sc">0</span> &nbsp; Tertinggi: <span id="hi">0</span></div>
+<div id="board"></div>
+<div id="msg">Gunakan Arrow Keys!</div>
+<button onclick="newGame()">New Game</button>
+<script>
+let grid,score,hi=parseInt(localStorage.getItem('2048hi')||0);
+const COLORS={0:'#0d0d14',2:'#1a1a2e',4:'#16213e',8:'#0f3460',16:'#533483',32:'#7928ca',64:'#9b59b6',128:'#ffd700',256:'#ff9500',512:'#ff6b35',1024:'#ff3cac',2048:'#00e5ff'};
+const TEXT={0:'#444',2:'#ccc',4:'#ccc',8:'#fff',16:'#fff',32:'#fff',64:'#fff'};
+function newGame(){grid=Array.from({length:4},()=>Array(4).fill(0));score=0;addRandom();addRandom();render();document.getElementById('msg').textContent='Gunakan Arrow Keys!';}
+function addRandom(){
+  const empty=[];
+  grid.forEach((r,ri)=>r.forEach((v,ci)=>{if(!v)empty.push([ri,ci]);}));
+  if(!empty.length)return;
+  const [r,c]=empty[Math.floor(Math.random()*empty.length)];
+  grid[r][c]=Math.random()<.9?2:4;
+}
+function render(){
+  const b=document.getElementById('board');b.innerHTML='';
+  grid.forEach(row=>row.forEach(v=>{
+    const d=document.createElement('div');d.className='cell';
+    d.style.background=COLORS[Math.min(v,2048)]||'#00e5ff';
+    d.style.color=TEXT[v]||'#fff';
+    d.textContent=v||'';b.appendChild(d);
+  }));
+  document.getElementById('sc').textContent=score;
+  if(score>hi){hi=score;localStorage.setItem('2048hi',hi);}
+  document.getElementById('hi').textContent=hi;
+}
+function slide(row){
+  let r=row.filter(v=>v);
+  for(let i=0;i<r.length-1;i++){if(r[i]===r[i+1]){r[i]*=2;score+=r[i];r.splice(i+1,1);i++;}}
+  while(r.length<4)r.push(0);return r;
+}
+function move(dir){
+  let moved=false;
+  const ng=grid.map(r=>[...r]);
+  if(dir==='left')ng.forEach((r,i)=>{const s=slide(r);if(s.join()!==r.join())moved=true;ng[i]=s;});
+  else if(dir==='right')ng.forEach((r,i)=>{const s=slide([...r].reverse()).reverse();if(s.join()!==r.join())moved=true;ng[i]=s;});
+  else{
+    for(let c=0;c<4;c++){
+      let col=ng.map(r=>r[c]);
+      const s=dir==='up'?slide(col):slide([...col].reverse()).reverse();
+      if(s.join()!==col.join())moved=true;
+      ng.forEach((r,ri)=>r[c]=s[ri]);
+    }
+  }
+  if(moved){grid=ng;addRandom();render();checkEnd();}
+}
+function checkEnd(){
+  if(grid.some(r=>r.includes(2048))){document.getElementById('msg').textContent='🎉 KAMU MENANG! Skor: '+score;return;}
+  for(let r=0;r<4;r++)for(let c=0;c<4;c++){
+    if(!grid[r][c])return;
+    if(c<3&&grid[r][c]===grid[r][c+1])return;
+    if(r<3&&grid[r][c]===grid[r+1][c])return;
+  }
+  document.getElementById('msg').textContent='Game Over! Skor: '+score;
+}
+document.addEventListener('keydown',e=>{
+  const map={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'};
+  if(map[e.key]){e.preventDefault();move(map[e.key]);}
+});
+newGame();
+</script></body></html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Breakout</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a0f;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:'Courier New',monospace;color:#fff}
+h2{color:#00e5ff;letter-spacing:.1em;margin-bottom:8px}
+canvas{border:2px solid #2a2a3f;border-radius:8px;background:#0d0d14}
+#info{margin-top:10px;font-size:.8rem;color:#6b6b8a}
+</style></head><body>
+<h2>🧱 BREAKOUT</h2>
+<canvas id="c" width="450" height="420"></canvas>
+<div id="info">Mouse / ← → untuk gerakkan papan | Klik untuk mulai</div>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+const W=450,H=420,PW=80,PH=12,BR=5,BC=9,BH=18,BW=44,GAP=5;
+let pad,ball,bricks,score,lives,running,keys={};
+function init(){
+  pad={x:W/2-PW/2,y:H-30,w:PW};
+  ball={x:W/2,y:H-50,vx:4*(Math.random()>.5?1:-1),vy:-4,r:7};
+  score=0;lives=3;running=false;
+  bricks=[];
+  const colors=['#ff3cac','#ff6b35','#ffd700','#7928ca','#00e5ff'];
+  for(let r=0;r<BR;r++)for(let cc=0;cc<BC;cc++){
+    bricks.push({x:5+cc*(BW+GAP),y:50+r*(BH+GAP),w:BW,h:BH,alive:true,color:colors[r%colors.length]});
+  }
+}
+function update(){
+  if(!running)return;
+  if(keys['ArrowLeft']&&pad.x>0)pad.x-=6;
+  if(keys['ArrowRight']&&pad.x<W-PW)pad.x+=6;
+  ball.x+=ball.vx;ball.y+=ball.vy;
+  if(ball.x<=ball.r||ball.x>=W-ball.r)ball.vx*=-1;
+  if(ball.y<=ball.r)ball.vy*=-1;
+  if(ball.y>=H){lives--;if(lives<=0){running=false;}else{ball={x:W/2,y:H-50,vx:4*(Math.random()>.5?1:-1),vy:-4,r:7};running=false;}}
+  // pad
+  if(ball.y+ball.r>=pad.y&&ball.x>=pad.x&&ball.x<=pad.x+PW&&ball.vy>0){ball.vy=-Math.abs(ball.vy);ball.vx+=(ball.x-(pad.x+PW/2))*0.15;}
+  // bricks
+  bricks.forEach(b=>{
+    if(!b.alive)return;
+    if(ball.x+ball.r>b.x&&ball.x-ball.r<b.x+b.w&&ball.y+ball.r>b.y&&ball.y-ball.r<b.y+b.h){
+      b.alive=false;score+=10;ball.vy*=-1;
+    }
+  });
+  if(bricks.every(b=>!b.alive)){running=false;}
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  // bricks
+  bricks.forEach(b=>{if(!b.alive)return;ctx.fillStyle=b.color;ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle='rgba(255,255,255,0.15)';ctx.fillRect(b.x,b.y,b.w,4);});
+  // pad
+  const pg=ctx.createLinearGradient(pad.x,pad.y,pad.x+PW,pad.y);pg.addColorStop(0,'#7928ca');pg.addColorStop(1,'#00e5ff');
+  ctx.fillStyle=pg;ctx.beginPath();ctx.roundRect(pad.x,pad.y,PW,PH,6);ctx.fill();
+  // ball
+  ctx.fillStyle='#ffd700';ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);ctx.fill();
+  // HUD
+  ctx.fillStyle='#fff';ctx.font='14px Courier New';
+  ctx.fillText('Skor: '+score,10,20);
+  ctx.fillText('Nyawa: '+'❤️'.repeat(lives),W-110,20);
+  if(!running){
+    ctx.fillStyle='rgba(0,0,0,0.65)';ctx.fillRect(0,0,W,H);
+    const won=bricks.every(b=>!b.alive);
+    ctx.fillStyle=won?'#ffd700':'#ff3cac';ctx.font='bold 28px Courier New';ctx.textAlign='center';
+    ctx.fillText(won?'LEVEL CLEAR! 🎉':(lives<=0?'GAME OVER':''),W/2,H/2-20);
+    ctx.fillStyle='#fff';ctx.font='16px Courier New';
+    ctx.fillText('Skor: '+score,W/2,H/2+10);
+    ctx.fillStyle='#00e5ff';ctx.font='13px Courier New';
+    ctx.fillText('Klik untuk '+(lives<=0?'main lagi':'lanjut'),W/2,H/2+40);
+    ctx.textAlign='left';
+  }
+}
+function loop(){update();draw();requestAnimationFrame(loop);}
+c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();pad.x=Math.min(W-PW,Math.max(0,e.clientX-r.left-PW/2));});
+c.addEventListener('click',()=>{if(!running){if(lives<=0)init();running=true;}});
+document.addEventListener('keydown',e=>{keys[e.key]=true;if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!running){if(lives<=0)init();running=true;}e.preventDefault&&['ArrowLeft','ArrowRight'].includes(e.key)&&e.preventDefault();});
+document.addEventListener('keyup',e=>keys[e.key]=false);
+init();loop();
+</script></body></html>
